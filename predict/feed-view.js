@@ -169,7 +169,8 @@
 
     function statusDisplay(remaining = false) {
       status.dataset.state = feed.status;
-      stateTitle.textContent = statuses[feed.status] + " · " + number.format(records.length) + " 份已评分披露";
+      const label = feed.status === "partial" && feed.pendingCount === 0 ? "本次索引覆盖有限" : statuses[feed.status];
+      stateTitle.textContent = label + " · " + number.format(records.length) + " 份已评分披露";
       if (Number.isInteger(feed.totalScored) && feed.totalScored > records.length) {
         stateTitle.textContent += "（累计 " + number.format(feed.totalScored) + " 份）";
       }
@@ -183,7 +184,7 @@
       coverage.textContent = scope.join("　·　");
       const lines = [];
       if (feed.updatedAt) lines.push("结果更新（北京时间） " + timestamp(feed.updatedAt));
-      if (feed.lastSuccess) lines.push("索引核对成功 " + timestamp(feed.lastSuccess));
+      if (feed.lastSuccess) lines.push("上次完整核对索引 " + timestamp(feed.lastSuccess));
       if (feed.lastAttempt) lines.push("采集尝试 " + timestamp(feed.lastAttempt));
       if (typeof feed.cadence === "string" && feed.cadence) lines.push(feed.cadence);
       if (typeof feed.schedule === "string" && feed.schedule !== feed.cadence) lines.push(feed.schedule);
