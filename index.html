@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103f3a">
+  <meta name="description" content="每天收集美国上市公司新提交的 10-K 年报，自动分析管理层讨论与分析章节，也可输入自己的材料进行预测。">
+  <title>最新披露 · 披露观测台</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="predict/workspace.css">
+  <script defer src="predict/annual-model.js"></script>
+  <script defer src="predict/annual-engine.js"></script>
+  <script defer src="predict/quarter-model.js"></script>
+  <script defer src="predict/quarter-engine.js"></script>
+  <script defer src="predict/evidence-data.js"></script>
+  <script defer src="predict/evidence.js"></script>
+  <script defer src="predict/queue.js"></script>
+  <script defer src="predict/feed-snapshot.js"></script>
+  <script defer src="predict/feed-view.js"></script>
+  <script defer src="predict/workspace.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳至工作区</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#feed" aria-label="披露观测台首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>披露观测台</span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="#feed">最新披露</a><a href="#predict">手动预测</a><a href="#queue">复核队列 <span id="queue-size">0</span></a><a href="#investigate">原文调查</a>
+      </nav>
+      <a class="report-btn" href="research.html">研究结果 ↗</a>
+    </div>
+  </header>
+  <main id="content" class="container" tabindex="-1">
+    <noscript>请启用 JavaScript 以在浏览器中计算模型分数。</noscript>
+  </main>
+  <footer class="site-footer"><div><span class="footer-brand">披露观测台</span><span>上市公司违规预警研究</span></div><a href="assets/report.pdf" target="_blank" rel="noopener">模型与评价口径 · 结题报告 ↗</a></footer>
+</body>
+</html>
