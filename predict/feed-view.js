@@ -45,8 +45,10 @@
   function createSourceLink(raw) {
     try {
       const url = new URL(raw);
-      if (url.protocol !== "https:" || !(url.hostname === "sec.gov" || url.hostname.endsWith(".sec.gov"))) return null;
-      const link = el("a", "feed-original", "查看 SEC 原始申报 ↗");
+      const captions = {"www.sec.gov":"查看 SEC 原始申报", "s6y.io":"查看评分用的档案转录",
+        "ir.cemtrex.com":"查看发行人发布的原件", "ir.geegroup.com":"查看发行人发布的原件"};
+      if (url.protocol !== "https:" || url.username || url.password || !Object.hasOwn(captions,url.host)) return null;
+      const link = el("a", "feed-original", captions[url.host] + " ↗");
       link.href = url.href;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
@@ -231,8 +233,10 @@
       detail.append(el("p","soft-note","年度全文 TF-IDF 模型使用 24 个月事件窗口。以固定第 0 折评分，参照 " +
         refYear + " 年" + reference + "历史测试申报。" + rank +
         "分位表示得分严格低于本份的历史申报占比，违规概率未经校准。"));
-      const source = createSourceLink(r.sourceUrl), detailActions = el("div","feed-detail-actions");
-      if (source) detailActions.append(source);
+      const detailActions = el("div","feed-detail-actions");
+      const source = createSourceLink(r.sourceUrl), official = createSourceLink(r.secUrl || r.sourceUrl);
+      if (official) detailActions.append(official);
+      if (source && official?.hostname !== source.hostname) detailActions.append(source);
       if (window.ReviewQueue && [r.score,r.rank,r.rankEnd,r.percentile,r.referenceN].every(Number.isFinite)) {
         const queueId = "feed-" + r.id;
         const added = window.ReviewQueue.has(queueId);
