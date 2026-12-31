@@ -279,10 +279,12 @@
         detailActions.append(add,saved);
       }
       detail.append(detailActions);
-      detail.append(el("h3","","影响排序分的词项"),el("p","hint",
+      detail.append(el("h3","","影响排序分的主要词项"),el("p","hint",
         (Number.isFinite(r.wordCount) ? "输入约 " + number.format(r.wordCount) + " 个词元（含数字）。" : "") +
-        "正值推高分数，负值降低分数。展开词项可核对上下文。"));
-      renderTerms(detail,r.terms);
+        "已过滤虚词、数字和残缺短语。正值推高排序分，负值降低排序分。展开可核对上下文。"));
+      const terms = window.DisclosureInsightTerms.forReport(r);
+      if (terms.length) renderTerms(detail,terms);
+      else detail.append(el("p","hint","这份年报暂无可展示的有效词项。"));
     }
     function draw() {
       const rows = matching();

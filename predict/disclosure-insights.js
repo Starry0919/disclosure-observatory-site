@@ -17,8 +17,7 @@
     for (const row of rows) {
       if (!row || !accession.test(row.accession) || seen.has(row.accession)) continue;
       seen.add(row.accession);
-      if (!Array.isArray(row.terms)) continue;
-      for (const feature of row.terms.slice(0,6)) {
+      for (const feature of window.DisclosureInsightTerms.forReport(row)) {
         const name = typeof feature?.term === 'string' ? feature.term.trim().toLowerCase() : '';
         const value = feature?.contribution;
         if (!name || !Number.isFinite(value) || value === 0) continue;
@@ -84,7 +83,7 @@
     panel.innerHTML = `
       <header class="di-header">
         <div><h2>哪些词影响了排序？</h2>
-          <p class="di-note">每份年报最多公开 6 个主要词项。条形长度表示该词进入多少份年报的主要词项。</p></div>
+          <p class="di-note">先排除虚词、纯数字和残缺短语，再按贡献大小为每份年报每个方向最多选 6 项。条形表示入选的年报份数，同一份只计一次。</p></div>
         <div class="di-switch" role="group" aria-label="词项贡献方向">
           <button type="button" data-direction="up" aria-pressed="true">推高排序分</button>
           <button type="button" data-direction="down" aria-pressed="false">降低排序分</button>
@@ -124,7 +123,11 @@
       const empty = get('.di-empty');
       empty.hidden = Boolean(selected);
       if (!selected) {
-        empty.textContent = groups.count ? '当前年报的公开主要词项中，没有这个方向的贡献。' : '当前筛选范围内没有已评分年报。';
+        bars.replaceChildren();
+        picker.replaceChildren();
+        get('.di-evidence').replaceChildren();
+        selectedName = '';
+        empty.textContent = groups.count ? '当前方向没有符合筛选条件的词项。' : '当前筛选范围内没有已评分年报。';
         if (panel.contains(active) && get('.di-grid').contains(active)) {
           get('[data-direction="'+direction+'"]').focus({preventScroll:true});
         }
@@ -139,6 +142,7 @@
         const bar = el('button','di-bar');
         bar.type = 'button';
         bar.dataset.term = term.name;
+        bar.setAttribute('aria-label',term.name+'，'+term.entries.length+' 份年报');
         bar.setAttribute('aria-pressed',String(term === selected));
         const track = el('span','di-track');
         track.setAttribute('aria-hidden','true');
@@ -147,13 +151,13 @@
         track.append(fill);
         const label = el('span','di-term',term.name);
         label.lang = 'en';
-        bar.append(label,track,el('span','di-count',term.entries.length+' 份'));
+        bar.append(label,' ',track,el('span','di-count',term.entries.length+' 份'));
         const item = el('li');
         item.append(bar);
         bars.append(item);
       }
       picker.replaceChildren(...terms.map(term => {
-        const option = el('option','',term.name+' · '+term.entries.length+' 份');
+        const option = el('option','',term.name+'　·　'+term.entries.length+' 份');
         option.value = term.name;
         return option;
       }));

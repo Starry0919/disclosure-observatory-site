@@ -18,7 +18,7 @@
     return positions;
   }
 
-  function predict(text, year) {
+  function predict(text, year, {featureLimit = 12} = {}) {
     const reference = model.reference[Number(year)];
     if (!reference) return {ok: false, message: '请选择 2019 至 2022 年中的一个历史参照年份。'};
     if (typeof text !== 'string' || !text.trim()) {
@@ -81,7 +81,7 @@
     return {
       ok: true, score, year: Number(year), referenceN: reference.length,
       rank: above + 1, rankEnd: reference.length - below + 1,
-      percentile: 100 * below / reference.length, features: features.slice(0, 12),
+      percentile: 100 * below / reference.length, features: features.slice(0, featureLimit),
       intercept: model.intercept, base: model.intercept, matchedTerms: matches.size, tokenCount
     };
   }
