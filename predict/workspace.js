@@ -4,11 +4,12 @@
   const annual = window.ANNUAL_ENGINE;
   const quarter = window.QuarterPredictor;
   const modeNames = {annual:'年度年报', quarter:'季度财报'};
-  const pageNames = {feed:'最新披露', predict:'手动预测', queue:'复核队列', investigate:'原文调查'};
+  const pageNames = {feed:'最新披露', dashboard:'数据看板', predict:'手动预测', queue:'复核队列', investigate:'原文调查'};
   const samples = {annual:annual.samples, quarter:quarter.examples};
   const drafts = {};
   let mode = 'quarter';
   let page = '';
+  let leavePage;
   let editVersion = 0;
 
   const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -305,15 +306,41 @@
     if (el.id==='financial-file' || el.id==='text-file') importFile(el);
   });
   function queueSize() {byId('queue-size').textContent=window.ReviewQueue.count()}
+  function mountDashboard() {
+    let snapshot = window.DISCLOSURE_FEED;
+    const view = window.DisclosureDashboard.mount(main,snapshot);
+    let cancelRead;
+    function refresh() {
+      if (cancelRead || document.visibilityState === 'hidden') return;
+      cancelRead = window.DisclosureFeedView.readSnapshot(next => {
+        cancelRead = null;
+        if (!next || (snapshot?.updatedAt && next.updatedAt === snapshot.updatedAt)) return;
+        snapshot = next;
+        view.update(next);
+      });
+    }
+    refresh();
+    const timer = window.setInterval(refresh,60000);
+    document.addEventListener('visibilitychange',refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange',refresh);
+      cancelRead?.();
+    };
+  }
   function navigate() {
-    const key=location.hash.slice(1);
-    page=Object.hasOwn(pageNames,key)?key:'feed';
+    leavePage?.();
+    leavePage = null;
+    const key=location.hash.slice(1) || 'dashboard';
+    const filingLink = /^feed\/(\d{10}-\d{2}-\d{6})$/.exec(key);
+    page=filingLink ? 'feed' : Object.hasOwn(pageNames,key) ? key : 'feed';
     editVersion++;
     document.title=pageNames[page]+' · 披露观测台';
     for (const a of document.querySelectorAll('.main-nav a')) {
       if (a.hash==='#'+page) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
     }
-    if (page==='feed') window.DisclosureFeedView.mount(main);
+    if (page==='feed') leavePage=window.DisclosureFeedView.mount(main,{accession:filingLink?.[1]});
+    if (page==='dashboard') leavePage=mountDashboard();
     if (page==='predict') {
       if (!drafts[mode]) selectSample(samples[mode][0].id,true);
       renderPredict();

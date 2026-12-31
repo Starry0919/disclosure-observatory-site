@@ -32,6 +32,25 @@
     const time = new Date(value);
     return Number.isFinite(time.valueOf()) ? dateTime.format(time) : String(value);
   }
+  function readSnapshot(done) {
+    const previous = window.DISCLOSURE_FEED;
+    const url = new URL(snapshotURL);
+    url.searchParams.set("v",String(Date.now()));
+    const script = el("script");
+    script.src = url.href;
+    function cancel() {
+      script.onload = script.onerror = null;
+      script.remove();
+    }
+    script.onload = () => {
+      cancel();
+      const next = window.DISCLOSURE_FEED;
+      done(next !== previous && validSnapshot(next) ? next : null);
+    };
+    script.onerror = () => { cancel(); done(null); };
+    document.head.append(script);
+    return cancel;
+  }
   function asDay(value) {
     const match = String(value || "").match(/^\d{4}-\d{2}-\d{2}/);
     return match?.[0] || "";
@@ -124,7 +143,8 @@
     let feed = validSnapshot(window.DISCLOSURE_FEED) ? window.DISCLOSURE_FEED :
       {status:"pending",records:[],message:"尚未读到已发布的采集结果。"};
     let records = feed.records, page = 0, selectedId = "", loading = false;
-    let pendingScript = null, timer = null, active = true;
+    let linkedId = options.accession || "";
+    let cancelRead = null, timer = null, active = true;
     const hero = el("header","work-heading");
     hero.append(el("h1","","最新披露与风险评分"),el("p","","浏览自动采集的 SEC 年度申报，查看管理层讨论与分析（MD&A）的模型评分和原文依据。"));
     const status = el("section","feed-status");
@@ -202,11 +222,13 @@
         a.company.localeCompare(b.company,"en") || a.id.localeCompare(b.id));
     }
     function changePage(delta) {
+      linkedId = "";
       page += delta;
       selectedId = "";
       draw();
     }
     function filterChanged() {
+      linkedId = "";
       page = 0;
       selectedId = "";
       draw();
@@ -264,11 +286,17 @@
     }
     function draw() {
       const rows = matching();
+      const linkedIndex = linkedId ? rows.findIndex(r => r.id === linkedId) : -1;
+      if (linkedIndex >= 0) {
+        page = Math.floor(linkedIndex / pageSize);
+        selectedId = linkedId;
+        linkedId = "";
+      }
       const limited = !!(search.input.value.trim() || start.input.value || end.input.value);
       const pages = Math.max(1,Math.ceil(rows.length/pageSize));
       page = Math.max(0,Math.min(pages-1,page));
       const offset = page*pageSize, shown = rows.slice(offset,offset+pageSize);
-      const selected = shown.find(r => r.id === selectedId) || shown[0];
+      const selected = linkedId ? null : (shown.find(r => r.id === selectedId) || shown[0]);
       selectedId = selected?.id || "";
       matchCount.textContent = limited ? "匹配 " + rows.length + " / " + records.length + " 份" : "按申报日期从近到远";
       list.replaceChildren();
@@ -283,6 +311,7 @@
       }
       for (const r of shown) {
         const row = btn("","feed-row",() => {
+          linkedId = "";
           selectedId = r.id;
           for (const peer of list.children) peer.setAttribute("aria-pressed",String(peer === row));
           drawDetail(r);
@@ -303,26 +332,28 @@
       clear.disabled = !limited;
       position.textContent = rows.length ? "第 " + (offset + 1) + "–" + (offset + shown.length) + " 份，共 " + number.format(rows.length) + " 份" : "0 份";
       drawDetail(selected);
+      if (linkedId) {
+        detail.replaceChildren(el("h2","","未找到这份申报"),
+          el("p","feed-detail-meta","当前已发布的评分快照中没有申报编号 " + linkedId + "。可从列表选择其他已评分申报。"));
+      } else if (linkedIndex >= 0) {
+        requestAnimationFrame(() => {
+          if (!root.isConnected) return;
+          detail.querySelector("h2")?.focus({preventScroll:true});
+          detail.scrollIntoView({block:"start"});
+        });
+      }
     }
     function sync(manualRead) {
       if (loading || !active) return;
       loading = true;
       refresh.disabled = true;
       if (manualRead) refreshNotice.textContent = "正在读取已发布的结果…";
-      const old = window.DISCLOSURE_FEED;
-      const url = new URL(snapshotURL);
-      url.searchParams.set("v",String(Date.now()));
-      const script = el("script");
-      script.src = url.href;
-      pendingScript = script;
-      function finish(loaded) {
-        script.remove();
-        pendingScript = null;
+      cancelRead = readSnapshot(snapshot => {
+        cancelRead = null;
         loading = false;
         if (!active || !root.isConnected) return;
         refresh.disabled = false;
-        const snapshot = window.DISCLOSURE_FEED;
-        if (!loaded || !validSnapshot(snapshot) || snapshot === old) {
+        if (!snapshot) {
           refreshNotice.textContent = "暂时无法读取最新快照，保留当前显示。";
           return;
         }
@@ -335,15 +366,12 @@
         statusDisplay(retain);
         if (!unchanged) draw();
         refreshNotice.textContent = manualRead ? (unchanged ? "已读取已发布的结果，暂无更新。" : "已同步最新快照。") : "";
-      }
-      script.onload = () => finish(true);
-      script.onerror = () => finish(false);
-      document.head.append(script);
+      });
     }
     for (const input of [search.input,start.input,end.input]) input.addEventListener("input",filterChanged);
     statusDisplay();
     draw();
-    if (!validSnapshot(window.DISCLOSURE_FEED)) sync(false);
+    if (linkedId || !validSnapshot(window.DISCLOSURE_FEED)) sync(false);
     timer = window.setInterval(() => {
       if (!root.isConnected) dispose();
       else if (document.visibilityState === "visible") sync(false);
@@ -351,14 +379,11 @@
     function dispose() {
       active = false;
       window.clearInterval(timer);
-      if (pendingScript) {
-        pendingScript.onload = pendingScript.onerror = null;
-        pendingScript.remove();
-      }
+      cancelRead?.();
       if (releasePrevious === dispose) releasePrevious = null;
     }
     releasePrevious = dispose;
     return dispose;
   }
-  window.DisclosureFeedView = {mount};
+  window.DisclosureFeedView = {mount, readSnapshot};
 })();
