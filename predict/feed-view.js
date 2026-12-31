@@ -278,6 +278,9 @@
         add.disabled = added;
         detailActions.append(add,saved);
       }
+      const investigate = el("a","primary-btn","交给 Agent 调查");
+      investigate.href = "#agent/" + r.accession;
+      detailActions.prepend(investigate);
       detail.append(detailActions);
       detail.append(el("h3","","影响排序分的主要词项"),el("p","hint",
         (Number.isFinite(r.wordCount) ? "输入约 " + number.format(r.wordCount) + " 个词元（含数字）。" : "") +

@@ -74,7 +74,7 @@
     document.head.append(style);
   }
 
-  function mount(container) {
+  function mount(container, selectedId) {
     addStyle();
     const root = el("section", "ev-root");
     container.replaceChildren(root);
@@ -83,7 +83,7 @@
       root.append(el("p", "ev-gap", "无法读取调查资料，请确认 evidence-data.js 与本页面一同加载。"));
       return;
     }
-    let record = cases.find((item) => item.input_id === "NEAR2023Q2_3451") || cases[0];
+    let record = cases.find(item=>item.input_id===selectedId) || cases.find((item) => item.input_id === "NEAR2023Q2_3451") || cases[0];
     let topic = topics[0][0], intent = "support", index = 0;
     const filters = el("section", "ev-panel");
     const description = "查询 " + cases.length + " 家公司的已归档财季。每个主题保留风险与缓释两种检索方向，每个方向最多返回两个原文片段。";
@@ -109,7 +109,8 @@
       tab.dataset.topic = id;
       tabs.append(tab);
     }
-    filters.append(selects, tabs);
+    const agentLink = el("a", "ev-btn", "让 Agent 调查本期 →");
+    filters.append(selects, tabs, agentLink);
     const result = el("section", "ev-panel");
     root.append(filters, result);
     const heading = el("div", "ev-evidence-head");
@@ -141,6 +142,7 @@
     directionSelect.addEventListener("change", () => { intent = directionSelect.value; reset(); });
 
     function showResult() {
+      agentLink.href = "#agent/" + encodeURIComponent(record.input_id);
       const [, label, channel] = topics.find(([key]) => key === topic);
       const ids = record.results[topic][intent];
       const hit = record.passages[ids[index]];

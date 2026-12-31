@@ -114,6 +114,7 @@
     const studyCount = sample => Number.isInteger(sample) ? integer.format(sample) : '—';
     container.innerHTML = `<div class="disclosure-dashboard">
       <header class="work-heading dash-heading"><h1>披露分析看板</h1>
+        <a class="ag-entry" href="#agent">启动调查 Agent <span aria-hidden="true">→</span></a>
         <p>跟踪新披露的 10-K 年报，查阅历史测试申报，核对模型给出排序的依据。</p></header>
       <nav class="dash-scopes" aria-label="选择分析范围">
         <a href="#dashboard" ${historical ? '' : 'aria-current="page"'}><span>近期披露监测</span><strong data-scope-live></strong><small>采集库累计已评分年报</small></a>

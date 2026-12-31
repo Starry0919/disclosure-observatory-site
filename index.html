@@ -11,21 +11,26 @@
   <link rel="stylesheet" href="predict/dashboard.css?v=history-1">
   <link rel="stylesheet" href="predict/disclosure-insights.css?v=terms-1">
   <link rel="stylesheet" href="predict/history-view.css">
+  <link rel="stylesheet" href="predict/agent.css">
   <script defer src="data.js"></script>
   <script defer src="predict/annual-model.js"></script>
   <script defer src="predict/annual-engine.js"></script>
   <script defer src="predict/quarter-model.js"></script>
   <script defer src="predict/quarter-engine.js"></script>
   <script defer src="predict/evidence-data.js"></script>
-  <script defer src="predict/evidence.js"></script>
+  <script defer src="predict/evidence.js?v=agent-1"></script>
   <script defer src="predict/queue.js"></script>
-  <script defer src="predict/feed-snapshot.js"></script>
-  <script defer src="predict/feed-view.js?v=terms-1"></script>
+  <script defer src="predict/agent-facts.js"></script>
+  <script defer src="predict/agent-runner.js"></script>
+  <script defer src="predict/agent-replay.js"></script>
+  <script defer src="predict/agent.js"></script>
+  <script defer src="predict/feed-snapshot.js?v=agent-1"></script>
+  <script defer src="predict/feed-view.js?v=agent-1"></script>
   <script defer src="predict/insight-terms.js"></script>
   <script defer src="predict/disclosure-insights.js?v=terms-1"></script>
   <script defer src="predict/history-view.js"></script>
-  <script defer src="predict/dashboard.js?v=history-1"></script>
-  <script defer src="predict/workspace.js?v=history-1"></script>
+  <script defer src="predict/dashboard.js?v=agent-1"></script>
+  <script defer src="predict/workspace.js?v=agent-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳至工作区</a>
@@ -36,7 +41,7 @@
         <span>披露观测台</span>
       </a>
       <nav class="main-nav" aria-label="主导航">
-        <a href="#dashboard">数据看板</a><a href="#feed">最新披露</a><a href="#predict">手动预测</a><a href="#queue">复核队列 <span id="queue-size">0</span></a><a href="#investigate">原文调查</a>
+        <a href="#dashboard">数据看板</a><a href="#agent">调查 Agent</a><a href="#feed">最新披露</a><a href="#predict">手动预测</a><a href="#queue">复核队列 <span id="queue-size">0</span></a><a href="#investigate">原文调查</a>
       </nav>
       <a class="report-btn" href="research.html">研究结果 ↗</a>
     </div>

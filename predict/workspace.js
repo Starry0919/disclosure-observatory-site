@@ -4,7 +4,7 @@
   const annual = window.ANNUAL_ENGINE;
   const quarter = window.QuarterPredictor;
   const modeNames = {annual:'年度年报', quarter:'季度财报'};
-  const pageNames = {feed:'最新披露', dashboard:'数据看板', predict:'手动预测', queue:'复核队列', investigate:'原文调查'};
+  const pageNames = {agent:'调查 Agent',feed:'最新披露', dashboard:'数据看板', predict:'手动预测', queue:'复核队列', investigate:'原文调查'};
   const samples = {annual:annual.samples, quarter:quarter.examples};
   const drafts = {};
   let mode = 'quarter';
@@ -334,7 +334,9 @@
     const key=location.hash.slice(1) || 'dashboard';
     const filingLink = /^feed\/(\d{10}-\d{2}-\d{6})$/.exec(key);
     const historyPage = key === 'dashboard/history';
-    page=filingLink ? 'feed' : historyPage ? 'dashboard' : Object.hasOwn(pageNames,key) ? key : 'feed';
+    const agentLink = /^agent(?:\/(replay|[a-zA-Z0-9_-]+))?$/.exec(key);
+    const archiveLink = /^investigate\/([a-zA-Z0-9_-]+)$/.exec(key);
+    page=archiveLink ? 'investigate' : agentLink ? 'agent' : filingLink ? 'feed' : historyPage ? 'dashboard' : Object.hasOwn(pageNames,key) ? key : 'feed';
     editVersion++;
     document.title=(historyPage ? '历史年报检索' : pageNames[page])+' · 披露观测台';
     for (const a of document.querySelectorAll('.main-nav a')) {
@@ -347,7 +349,8 @@
       renderPredict();
     }
     if (page==='queue') window.ReviewQueue.mount(main);
-    if (page==='investigate') window.EvidenceWorkspace.mount(main);
+    if (page==='investigate') window.EvidenceWorkspace.mount(main,archiveLink?.[1]);
+    if (page==='agent') leavePage=window.AgentWorkspace.mount(main, agentLink[1]);
     queueSize();
   }
   document.querySelector('.skip-link').addEventListener('click',event=>{event.preventDefault();main.focus()});
