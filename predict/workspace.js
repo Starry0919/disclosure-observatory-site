@@ -306,9 +306,9 @@
     if (el.id==='financial-file' || el.id==='text-file') importFile(el);
   });
   function queueSize() {byId('queue-size').textContent=window.ReviewQueue.count()}
-  function mountDashboard() {
+  function mountDashboard(section) {
     let snapshot = window.DISCLOSURE_FEED;
-    const view = window.DisclosureDashboard.mount(main,snapshot);
+    const view = window.DisclosureDashboard.mount(main,snapshot,section);
     let cancelRead;
     function refresh() {
       if (cancelRead || document.visibilityState === 'hidden') return;
@@ -333,14 +333,15 @@
     leavePage = null;
     const key=location.hash.slice(1) || 'dashboard';
     const filingLink = /^feed\/(\d{10}-\d{2}-\d{6})$/.exec(key);
-    page=filingLink ? 'feed' : Object.hasOwn(pageNames,key) ? key : 'feed';
+    const historyPage = key === 'dashboard/history';
+    page=filingLink ? 'feed' : historyPage ? 'dashboard' : Object.hasOwn(pageNames,key) ? key : 'feed';
     editVersion++;
-    document.title=pageNames[page]+' · 披露观测台';
+    document.title=(historyPage ? '历史年报检索' : pageNames[page])+' · 披露观测台';
     for (const a of document.querySelectorAll('.main-nav a')) {
       if (a.hash==='#'+page) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
     }
     if (page==='feed') leavePage=window.DisclosureFeedView.mount(main,{accession:filingLink?.[1]});
-    if (page==='dashboard') leavePage=mountDashboard();
+    if (page==='dashboard') leavePage=mountDashboard(historyPage ? 'history' : 'live');
     if (page==='predict') {
       if (!drafts[mode]) selectSample(samples[mode][0].id,true);
       renderPredict();
